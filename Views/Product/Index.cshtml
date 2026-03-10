@@ -1,0 +1,104 @@
+﻿@model IEnumerable<AgriEnergyConnect.Models.Product>
+@using AgriEnergyConnect.Controllers
+@inject AgriEnergyContext _context;
+
+@{
+    ViewData["Title"] = "Agri Energy Connect";
+}
+
+<h1>Market</h1>
+
+<p>
+    <a asp-action="Index">Welcome @TempData["userName"]</a>
+</p>
+
+<h5 style="color:red;">@ViewBag.Error</h5>
+
+@* Search Bar *@
+<p>
+    @using (Html.BeginForm("Index", "Product", FormMethod.Get))
+    {
+        <b>Search By:</b>
+        @Html.RadioButton("SearchBy", "ProductName", true) <text>Product Name</text>
+        @Html.RadioButton("SearchBy", "TypeOfproduct", true) <text>Product Type</text>
+        @Html.RadioButton("SearchBy", "Date", true) <text>Date</text>
+        @Html.RadioButton("SearchBy", "Price", true) <text>Price</text>
+        @Html.TextBox("search", "", htmlAttributes: new { @class = "w-50 form-control" })
+        <input type="submit" value="Search" class="btn btn-success" />
+    }
+</p>
+
+@* Added To Cart Notification *@
+<div>
+    @if (TempData["ProductAdded"] != null)
+    {
+        <script type="text/javascript">
+            window.onload = function () {
+                alert("@TempData["ProductAdded"]");
+            };
+        </script>
+    }
+</div>
+
+<html>
+<head>
+    <title>Products</title>
+    <style>
+        .product-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: space-around;
+        }
+
+        .product-card {
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            padding: 20px;
+            width: calc(33.33% - 20px);
+            box-sizing: border-box;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+            .product-card img {
+                max-width: 100%;
+                max-height: 200px;
+                margin-bottom: 10px;
+                border-radius: 5px;
+            }
+
+            .product-card p {
+                margin: 10px 0;
+            }
+
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>Products</h1>
+    <div class="product-container">
+        @foreach (var product in Model)
+        {
+            <div class="product-card">
+                <img src="@product.ImageUrl" alt="Product Image" />
+                <p><strong>Product Name:</strong> @product.ProductName</p>
+                <p><strong>Description:</strong> @product.Description</p>
+                <p><strong>Type of Product:</strong> @product.TypeOfproduct</p>
+                <p><strong>Plant:</strong> @product.Plant</p>
+                <p><strong>Price:</strong> R @product.Price</p>
+                <p><strong>Available Quantity:</strong> @product.AvailableQuantity</p>
+                <form asp-action="AddToCart" asp-controller="Product" method="post">
+                    <input type="hidden" name="id" value="@product.ProductId" />
+                    <button type="submit" class="btn btn-primary">Add To Cart</button>
+                    <a asp-action="Details" asp-route-id="@product.ProductId">Details</a>
+                </form>
+            </div>
+        }
+    </div>
+</body>
+</html>
